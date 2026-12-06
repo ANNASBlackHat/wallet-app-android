@@ -1,0 +1,239 @@
+{
+  "project_info": {
+    "project_number": "514293546521",
+    "firebase_url": "https://mix-project-f3e1b.firebaseio.com",
+    "project_id": "mix-project-f3e1b",
+    "storage_bucket": "mix-project-f3e1b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:e1d0d04ea591d0d64db488",
+        "android_client_info": {
+          "package_name": "com.ab.notif"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:1d3d2dd3a8e11a38",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.directwhatsapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:14dfef5b607458284db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.facenetmobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:9e2e595a079105c24db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.flutter.face_recognition"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:7be534bdb4cb5265",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.infobeasiswa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:dc32c73fc3e8d1904db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.mediumreader"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:b1fd9e26ddc575304db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.mlkit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:22f46e167fd00b8d",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.planmanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:7e507197b0364a3f4db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.wabotadmin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:5b4c4454ed53b9e44db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.walletcapture"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:e533ef18e6e1e3064db488",
+        "android_client_info": {
+          "package_name": "com.annasblackhat.whatsapp_bot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514293546521:android:eace2576726d53954db488",
+        "android_client_info": {
+          "package_name": "com.smartwallet.ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEhYNFTtwEjKGoOC4Gj2rF-IMvP72M3Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Wallet Capture</string>
+    <string name="notification_listener_label">Wallet Capture Payment Listener</string>
+
+    <string name="tab_today">Today</string>
+    <string name="tab_review">Review</string>
+    <string name="tab_month">Month</string>
+    <string name="tab_more">More</string>
+
+    <string name="offline_banner">Offline — showing saved data</string>
+    <string name="no_cached_data">Connect once to load your data</string>
+    <string name="empty_today">Nothing captured yet today. Payments will show up here by themselves.</string>
+    <string name="empty_review">All caught up.</string>
+    <string name="capture_paused_alert">Capture may be paused — tap to fix.</string>
+
+    <string name="default_web_client_id" translatable="false">647963517024-2vgksnt50le7s1m34cesbeo2g80potsg.apps.googleusercontent.com</string>
+</resources>
