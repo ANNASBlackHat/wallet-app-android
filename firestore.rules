@@ -1,0 +1,325 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything unless explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.uid in get(/databases/$(database)/documents/app_config/admin_users).data.uids;
+    }
+
+    match /app_config/admin_users {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /wa_bot/{waId} {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+
+      match /contact/{sender} {
+        allow read:  if isAuthenticated();
+        allow write: if isAdmin();
+      }
+
+      match /chat/{userPhone} {
+        allow read:  if isAuthenticated();
+        allow write: if isAdmin();
+
+        match /messages/{messageId} {
+          allow read:  if isAuthenticated();
+          allow write: if isAdmin();
+        }
+
+        match /status/{messageId} {
+          allow read:  if isAuthenticated();
+          allow write: if isAdmin();
+        }
+      }
+
+      match /prompts/{promptId} {
+        allow read:  if isAuthenticated();
+        allow write: if isAdmin();
+      }
+
+      match /custom_prompts/{userPhone} {
+        allow read:  if isAuthenticated();
+        allow write: if isAdmin();
+      }
+
+      match /daily_plans/{userPhone} {
+        allow read:  if isAuthenticated();
+
+        match /plans/{date} {
+          allow read:  if isAuthenticated();
+        }
+      }
+
+      match /status_feed/{messageId} {
+        allow read:  if isAuthenticated();
+      }
+    }
+
+    match /wa_bot/recent-chat/all/{autoId} {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /customer_support/{tokenId} {
+      allow read:  if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn() &&
+             request.auth.token.email is string &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return hasVerifiedEmail() &&
+             get(/databases/$(database)/documents/wallet/$(userId)).data.email == request.auth.token.email;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidYearMonth(ym) {
+      return ym is string && ym.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidExpenseType(t) {
+      return t in ['expense', 'transfer', 'topup', 'income', 'cash_withdrawal'];
+    }
+
+    function isValidExpenseStatus(s) {
+      return s in ['pending', 'confirmed'];
+    }
+
+    function isValidExpenseSource(src) {
+      return src in ['manual', 'ai', 'notif'];
+    }
+
+    function isValidExpense(data) {
+      return data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.quantity is number && data.quantity > 0 && data.quantity <= 100000 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 1000000000000 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.date is timestamp &&
+             isValidYearMonth(data.yearMonth) &&
+             data.day is int && data.day >= 1 && data.day <= 31 &&
+             (!('type' in data) || isValidExpenseType(data.type)) &&
+             (!('status' in data) || isValidExpenseStatus(data.status)) &&
+             (!('source' in data) || isValidExpenseSource(data.source)) &&
+             (!('merchant' in data) || (data.merchant is string && data.merchant.size() <= 160)) &&
+             (!('paymentApp' in data) || (data.paymentApp is string && data.paymentApp.size() <= 80)) &&
+             (!('paymentId' in data) || isValidId(data.paymentId)) &&
+             (!('captureId' in data) || isValidId(data.captureId)) &&
+             (!('location' in data) || data.location is latlng) &&
+             (!('receiptUrl' in data) || (data.receiptUrl is string && data.receiptUrl.size() <= 500)) &&
+             (!('ruleId' in data) || isValidId(data.ruleId)) &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
+    function isValidSummary(data) {
+      return data.totalAmount is number && data.totalAmount >= 0 &&
+             data.categoryBreakdown is map &&
+             data.expenseCount is int && data.expenseCount >= 0 &&
+             data.avgPerDay is number && data.avgPerDay >= 0 &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
+    function isValidCaptureStatus(s) {
+      return s in ['new', 'parsed', 'linked', 'duplicate', 'ignored', 'failed'];
+    }
+
+    function isValidCapture(data) {
+      return data.sourcePackage is string && data.sourcePackage.size() >= 1 && data.sourcePackage.size() <= 200 &&
+             data.sbnKey is string && data.sbnKey.size() <= 500 &&
+             data.rawTitle is string && data.rawTitle.size() <= 500 &&
+             data.rawText is string && data.rawText.size() <= 4000 &&
+             data.postedAt is timestamp &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.parserVersion is int && data.parserVersion >= 1 &&
+             (!('parsedBy' in data) || data.parsedBy in ['regex', 'ai', 'manual']) &&
+             data.parsed is map &&
+             (!('location' in data) || data.location is map) &&
+             isValidCaptureStatus(data.status) &&
+             (!('expenseId' in data) || isValidId(data.expenseId)) &&
+             (!('duplicateOf' in data) || isValidId(data.duplicateOf));
+    }
+
+    function isValidMerchantMemory(data) {
+      return data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 160 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.count is int && data.count >= 1 &&
+             data.lastAmount is number && data.lastAmount >= 0 &&
+             data.medianAmount is number && data.medianAmount >= 0 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRule(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.enabled is bool &&
+             data.priority is int &&
+             data.stop is bool &&
+             data.when is map &&
+             data.then is map &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlace(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+             data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+             data.radiusM is number && data.radiusM > 0 && data.radiusM <= 50000 &&
+             data.defaultCategory is string && data.defaultCategory.size() >= 1 && data.defaultCategory.size() <= 60 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /wallet/{userId} {
+      allow get, list: if hasVerifiedEmail() && resource.data.email == request.auth.token.email;
+      allow create: if hasVerifiedEmail() &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['email', 'created_at']) &&
+                       incoming().keys().hasOnly(['email', 'created_at']) &&
+                       incoming().email == request.auth.token.email &&
+                       incoming().created_at is string;
+      allow update: if false;
+      allow delete: if hasVerifiedEmail() && resource.data.email == request.auth.token.email;
+
+      match /expenses/{expenseId} {
+        allow get: if isOwner(userId) && isValidId(expenseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(expenseId) &&
+                         incoming().keys().hasAll(['category', 'name', 'quantity', 'unit', 'amount', 'description', 'date', 'yearMonth', 'day']) &&
+                         incoming().keys().hasOnly([
+                           'category', 'name', 'quantity', 'unit', 'amount', 'description', 'date', 'yearMonth', 'day',
+                           'type', 'status', 'source', 'merchant', 'paymentApp', 'paymentId', 'captureId',
+                           'location', 'receiptUrl', 'ruleId', 'updatedAt'
+                         ]) &&
+                         isValidExpense(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(expenseId) &&
+                         isValidExpense(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'category', 'name', 'quantity', 'unit', 'amount', 'description', 'date', 'yearMonth', 'day',
+                           'type', 'status', 'source', 'merchant', 'paymentApp', 'paymentId', 'captureId',
+                           'location', 'receiptUrl', 'ruleId', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(expenseId);
+      }
+
+      match /summaries/{yearMonth} {
+        allow get: if isOwner(userId) && isValidYearMonth(yearMonth);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidYearMonth(yearMonth) &&
+                         incoming().keys().hasAll(['totalAmount', 'categoryBreakdown', 'expenseCount', 'avgPerDay']) &&
+                         incoming().keys().hasOnly(['totalAmount', 'categoryBreakdown', 'expenseCount', 'avgPerDay', 'updatedAt']) &&
+                         isValidSummary(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidYearMonth(yearMonth) &&
+                         isValidSummary(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['totalAmount', 'categoryBreakdown', 'expenseCount', 'avgPerDay', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidYearMonth(yearMonth);
+      }
+
+      match /captures/{captureId} {
+        allow get: if isOwner(userId) && isValidId(captureId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(captureId) &&
+                         incoming().keys().hasAll(['sourcePackage', 'sbnKey', 'rawTitle', 'rawText', 'postedAt', 'createdAt', 'parserVersion', 'parsed', 'status']) &&
+                         incoming().keys().hasOnly([
+                           'sourcePackage', 'sbnKey', 'rawTitle', 'rawText', 'postedAt', 'createdAt',
+                           'parserVersion', 'parsedBy', 'parsed', 'location', 'status', 'expenseId', 'duplicateOf'
+                         ]) &&
+                         isValidCapture(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(captureId) &&
+                         isValidCapture(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().sourcePackage == existing().sourcePackage &&
+                         incoming().rawTitle == existing().rawTitle &&
+                         incoming().rawText == existing().rawText &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'parserVersion', 'parsedBy', 'parsed', 'location', 'status', 'expenseId', 'duplicateOf'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(captureId);
+      }
+
+      match /merchantMemory/{normalizedMerchant} {
+        allow get: if isOwner(userId) && isValidId(normalizedMerchant);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(normalizedMerchant) &&
+                         incoming().keys().hasAll(['displayName', 'category', 'count', 'lastAmount', 'medianAmount', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['displayName', 'category', 'count', 'lastAmount', 'medianAmount', 'updatedAt']) &&
+                         isValidMerchantMemory(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(normalizedMerchant) &&
+                         isValidMerchantMemory(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'category', 'count', 'lastAmount', 'medianAmount', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(normalizedMerchant);
+      }
+
+      match /rules/{ruleId} {
+        allow get: if isOwner(userId) && isValidId(ruleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(ruleId) &&
+                         incoming().keys().hasAll(['name', 'enabled', 'priority', 'stop', 'when', 'then', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['name', 'enabled', 'priority', 'stop', 'when', 'then', 'createdAt', 'updatedAt']) &&
+                         isValidRule(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(ruleId) &&
+                         isValidRule(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'enabled', 'priority', 'stop', 'when', 'then', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(ruleId);
+      }
+
+      match /places/{placeId} {
+        allow get: if isOwner(userId) && isValidId(placeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(placeId) &&
+                         incoming().keys().hasAll(['name', 'lat', 'lng', 'radiusM', 'defaultCategory', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['name', 'lat', 'lng', 'radiusM', 'defaultCategory', 'createdAt', 'updatedAt']) &&
+                         isValidPlace(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(placeId) &&
+                         isValidPlace(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'lat', 'lng', 'radiusM', 'defaultCategory', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(placeId);
+      }
+    }
+  }
+}

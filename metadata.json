@@ -1,0 +1,6 @@
+{
+  "name": "Wallet Capture",
+  "description": "Automatic payment notification capture, parsing, rules engine, and expense tracking backed by Firestore and Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

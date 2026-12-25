@@ -1,0 +1,53 @@
+{
+  "apps": [
+    {
+      "id": "mybca",
+      "displayName": "myBCA",
+      "packageName": "com.bca.mybca.omni.android",
+      "enabledByDefault": true,
+      "parserId": "mybca"
+    },
+    {
+      "id": "bca_mobile",
+      "displayName": "BCA mobile",
+      "packageName": "com.bca",
+      "enabledByDefault": false,
+      "parserId": "generic_id"
+    },
+    {
+      "id": "livin_mandiri",
+      "displayName": "Livin' by Mandiri",
+      "packageName": "id.bmri.livin",
+      "enabledByDefault": false,
+      "parserId": "generic_id"
+    },
+    {
+      "id": "gopay",
+      "displayName": "GoPay / Gojek",
+      "packageName": "com.gojek.app",
+      "enabledByDefault": false,
+      "parserId": "generic_id"
+    },
+    {
+      "id": "ovo",
+      "displayName": "OVO",
+      "packageName": "ovo.id",
+      "enabledByDefault": false,
+      "parserId": "generic_id"
+    },
+    {
+      "id": "dana",
+      "displayName": "DANA",
+      "packageName": "id.dana",
+      "enabledByDefault": false,
+      "parserId": "generic_id"
+    },
+    {
+      "id": "blu_bca",
+      "displayName": "blu by BCA Digital",
+      "packageName": "com.bcadigital.blu",
+      "enabledByDefault": false,
+      "parserId": "generic_id"
+    }
+  ]
+}

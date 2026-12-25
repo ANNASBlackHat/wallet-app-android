@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "Expense": {
+      "title": "Expense",
+      "description": "A financial transaction (expense, transfer, top-up, income, or cash withdrawal) captured automatically or entered manually.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "description": "Spending category name." },
+        "name": { "type": "string", "description": "Display title for the transaction." },
+        "quantity": { "type": "number", "description": "Item quantity (default 1)." },
+        "unit": { "type": "string", "description": "Quantity unit (default pcs)." },
+        "amount": { "type": "number", "description": "Transaction amount in IDR." },
+        "description": { "type": "string", "description": "Optional notes or breakdown." },
+        "date": { "type": "string", "format": "date-time", "description": "Payment timestamp." },
+        "yearMonth": { "type": "string", "description": "YYYY-MM computed in Asia/Jakarta (WIB)." },
+        "day": { "type": "integer", "description": "Day of month (1..31) computed in Asia/Jakarta (WIB)." },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "transfer", "topup", "income", "cash_withdrawal"],
+          "description": "Transaction classification; only expense counts toward spending totals."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed"],
+          "description": "Review status."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "ai", "notif"],
+          "description": "Origin of the transaction."
+        },
+        "merchant": { "type": "string", "description": "Cleaned merchant display name." },
+        "paymentApp": { "type": "string", "description": "Payment app identifier, e.g. mybca." },
+        "paymentId": { "type": "string", "description": "Groups itemized rows for one payment." },
+        "captureId": { "type": "string", "description": "Linked raw capture document ID." },
+        "location": { "type": "object", "description": "Firestore GeoPoint where payment occurred." },
+        "receiptUrl": { "type": "string", "description": "Receipt photo path or URI." },
+        "ruleId": { "type": "string", "description": "Matched rule ID if applied." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["category", "name", "quantity", "unit", "amount", "description", "date", "yearMonth", "day"]
+    },
+    "MonthlySummary": {
+      "title": "MonthlySummary",
+      "description": "Monthly spending summary cache maintained atomically with expense writes.",
+      "type": "object",
+      "properties": {
+        "totalAmount": { "type": "number", "description": "Total expense amount in IDR for the month." },
+        "categoryBreakdown": { "type": "object", "description": "Map of category name to total amount." },
+        "expenseCount": { "type": "integer", "description": "Number of counted expenses in the month." },
+        "avgPerDay": { "type": "number", "description": "Average daily spend." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["totalAmount", "categoryBreakdown", "expenseCount", "avgPerDay"]
+    },
+    "RawCapture": {
+      "title": "RawCapture",
+      "description": "Immutable raw payment notification capture record for audit and reprocessing.",
+      "type": "object",
+      "properties": {
+        "sourcePackage": { "type": "string", "description": "Android package name that posted the notification." },
+        "sbnKey": { "type": "string", "description": "StatusBarNotification key." },
+        "rawTitle": { "type": "string", "description": "Notification title." },
+        "rawText": { "type": "string", "description": "Full notification text." },
+        "postedAt": { "type": "string", "format": "date-time", "description": "Notification post timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when logged." },
+        "parserVersion": { "type": "integer", "description": "Parser version used." },
+        "parsedBy": { "type": "string", "enum": ["regex", "ai", "manual"], "description": "How it was parsed." },
+        "parsed": { "type": "object", "description": "Parsed amount, currency, merchantRaw, type, confidence." },
+        "location": { "type": "object", "description": "One-shot location snapshot { lat, lng, accuracyM, ageMs }." },
+        "status": {
+          "type": "string",
+          "enum": ["new", "parsed", "linked", "duplicate", "ignored", "failed"],
+          "description": "Processing status."
+        },
+        "expenseId": { "type": "string", "description": "Linked expense document ID." },
+        "duplicateOf": { "type": "string", "description": "Kept capture ID if duplicate." }
+      },
+      "required": ["sourcePackage", "sbnKey", "rawTitle", "rawText", "postedAt", "createdAt", "parserVersion", "parsed", "status"]
+    },
+    "MerchantMemory": {
+      "title": "MerchantMemory",
+      "description": "Learned merchant-to-category mapping with confirmation count and median amount.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "Cleaned merchant display name." },
+        "category": { "type": "string", "description": "Preferred category." },
+        "count": { "type": "integer", "description": "Confirmed count." },
+        "lastAmount": { "type": "number", "description": "Most recent confirmed amount." },
+        "medianAmount": { "type": "number", "description": "Running median/typical amount." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["displayName", "category", "count", "lastAmount", "medianAmount", "updatedAt"]
+    },
+    "CaptureRule": {
+      "title": "CaptureRule",
+      "description": "User-defined auto-categorization and routing rule.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Human-readable rule name." },
+        "enabled": { "type": "boolean", "description": "Whether rule is active." },
+        "priority": { "type": "integer", "description": "Evaluation order (ascending)." },
+        "stop": { "type": "boolean", "description": "Stop evaluating lower-priority rules when matched." },
+        "when": { "type": "object", "description": "Match conditions map." },
+        "then": { "type": "object", "description": "Actions map." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["name", "enabled", "priority", "stop", "when", "then", "createdAt", "updatedAt"]
+    },
+    "SavedPlace": {
+      "title": "SavedPlace",
+      "description": "Saved geographic place for location-based rules.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Place label." },
+        "lat": { "type": "number", "description": "Latitude." },
+        "lng": { "type": "number", "description": "Longitude." },
+        "radiusM": { "type": "number", "description": "Geofence radius in meters." },
+        "defaultCategory": { "type": "string", "description": "Default category at this place." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["name", "lat", "lng", "radiusM", "defaultCategory", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/wallet/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "User-owned captured and manual transactions."
+    },
+    "/wallet/{userId}/summaries/{yearMonth}": {
+      "schema": { "$ref": "#/entities/MonthlySummary" },
+      "description": "User-owned monthly spending summaries."
+    },
+    "/wallet/{userId}/captures/{captureId}": {
+      "schema": { "$ref": "#/entities/RawCapture" },
+      "description": "User-owned raw notification capture log."
+    },
+    "/wallet/{userId}/merchantMemory/{normalizedMerchant}": {
+      "schema": { "$ref": "#/entities/MerchantMemory" },
+      "description": "User-owned learned merchant preferences."
+    },
+    "/wallet/{userId}/rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/CaptureRule" },
+      "description": "User-owned categorization rules."
+    },
+    "/wallet/{userId}/places/{placeId}": {
+      "schema": { "$ref": "#/entities/SavedPlace" },
+      "description": "User-owned saved places."
+    }
+  }
+}
