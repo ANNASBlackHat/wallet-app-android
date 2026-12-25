@@ -75,9 +75,11 @@ class AiFallbackParser {
         postedAtMs: Long,
         lat: Double?,
         lng: Double?,
-        regexParsedAmount: Double?
+        regexParsedAmount: Double?,
+        nearbyPlaceInfo: String? = null
     ): AiParseSuggestion? {
         val coordText = if (lat != null && lng != null) "$lat, $lng" else "unavailable"
+        val placeLine = nearbyPlaceInfo?.let { "\n            - Nearby place (GPS): $it" }.orEmpty()
         val prompt = """
             Extract structured transaction fields from this Indonesian bank/e-wallet notification.
             Rules:
@@ -85,7 +87,7 @@ class AiFallbackParser {
             - Transfers, top-ups, and ATM cash withdrawals are not expenses even if wording says "spent".
             - Notification text: $notificationText
             - Time (WIB): ${WibTime.formatDateTimeWib(postedAtMs)}
-            - Coordinates: $coordText
+            - Coordinates: $coordText$placeLine
         """.trimIndent()
 
         return try {

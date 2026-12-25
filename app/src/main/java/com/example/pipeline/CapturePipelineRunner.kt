@@ -2,6 +2,8 @@ package com.example.pipeline
 
 import android.content.Context
 import android.util.Log
+import com.example.capture.NearbyPlace
+import com.example.capture.NearbyPlaceResolver
 import com.example.data.AppCategories
 import com.example.data.Expense
 import com.example.data.ExpenseSource
@@ -103,6 +105,21 @@ class CapturePipelineRunner(
         val norm = MerchantNormalizer.normalize(finalMerchantRaw)
         val memory = repository.getMerchantMemory(uid, norm.key)
 
+        // Resolve nearby POI (Google Places first, OSM Overpass fallback) when location is available
+        // and we either lack a merchant name or don't have trusted merchant memory yet.
+        val nearbyPlace: NearbyPlace? = if (
+            capture.locationLat != null &&
+            capture.locationLng != null &&
+            (finalMerchantRaw.isNullOrBlank() || memory == null)
+        ) {
+            NearbyPlaceResolver.resolve(context, capture.locationLat, capture.locationLng)
+        } else null
+        val nearbyPlaceInfo = nearbyPlace?.let {
+            val typeList = it.types.takeIf { t -> t.isNotEmpty() }?.joinToString(", ") ?: "unknown"
+            "${it.name} (types: $typeList, source: ${it.source})"
+        }
+        val nearbyPlaceCategory = NearbyPlaceResolver.inferCategoryFromPlace(nearbyPlace)
+
         // Check if AI fallback is needed
         val needsAiFallback = regexResult.parserId == "none" ||
             regexResult.ambiguousAmount ||
@@ -122,7 +139,8 @@ class CapturePipelineRunner(
                 postedAtMs = capture.postedAt,
                 lat = capture.locationLat,
                 lng = capture.locationLng,
-                regexParsedAmount = if (!regexResult.ambiguousAmount) regexResult.amount else null
+                regexParsedAmount = if (!regexResult.ambiguousAmount) regexResult.amount else null,
+                nearbyPlaceInfo = nearbyPlaceInfo
             )
             if (aiSuggestion != null) {
                 Log.d(
@@ -146,6 +164,10 @@ class CapturePipelineRunner(
             } else {
                 Log.w(TAG, "ai fallback empty captureId=$captureId")
             }
+        }
+
+        if (finalMerchantRaw.isNullOrBlank() && nearbyPlace != null) {
+            finalMerchantRaw = nearbyPlace.name
         }
 
         val finalNorm = MerchantNormalizer.normalize(finalMerchantRaw)
@@ -299,10 +321,12 @@ class CapturePipelineRunner(
             ?: resolvedMemory?.category
             ?: aiCategoryGuess
             ?: placeMatchCategory
+            ?: nearbyPlaceCategory
             ?: "Uncategorized"
 
         val chosenName = ruleResult.name
             ?: finalNorm.displayName.takeIf { it != "Unknown" }
+            ?: nearbyPlace?.name
             ?: "Payment"
 
         var chosenDescription = ruleResult.description.orEmpty()

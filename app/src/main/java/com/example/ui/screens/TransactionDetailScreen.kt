@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +48,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import com.example.capture.LocationCaptureHelper
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.AppCategories
@@ -232,15 +235,37 @@ fun TransactionDetailScreen(
                                 )
                             }
                             if (existingExpense.location != null) {
+                                val context = LocalContext.current
+                                val lat = existingExpense.location.latitude
+                                val lng = existingExpense.location.longitude
+                                var resolvedAddress by remember(lat, lng) { mutableStateOf<String?>(null) }
+                                LaunchedEffect(lat, lng) {
+                                    resolvedAddress = LocationCaptureHelper.reverseGeocodeAddress(context, lat, lng)
+                                }
                                 Text(
-                                    text = String.format(
-                                        java.util.Locale.US,
-                                        "Location: %.5f, %.5f",
-                                        existingExpense.location.latitude,
-                                        existingExpense.location.longitude
-                                    ),
+                                    text = if (resolvedAddress != null) {
+                                        "Location: $resolvedAddress"
+                                    } else {
+                                        String.format(
+                                            java.util.Locale.US,
+                                            "Location: %.5f, %.5f",
+                                            lat,
+                                            lng
+                                        )
+                                    },
                                     style = MaterialTheme.typography.bodyMedium
                                 )
+                                if (resolvedAddress != null) {
+                                    Text(
+                                        text = String.format(
+                                            java.util.Locale.US,
+                                            "Coordinates: %.5f, %.5f",
+                                            lat,
+                                            lng
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
                             }
                         }
                     }

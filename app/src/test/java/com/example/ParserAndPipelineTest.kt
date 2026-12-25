@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.capture.NearbyPlace
+import com.example.capture.NearbyPlaceResolver
 import com.example.data.CaptureRule
 import com.example.data.ExpenseType
 import com.example.data.RuleThen
@@ -218,5 +220,36 @@ class ParserAndPipelineTest {
         assertTrue(res.confirm)
         assertFalse(res.ignore)
         assertEquals(listOf("r1"), res.matchedRuleIds)
+    }
+
+    @Test
+    fun nearbyPlaceResolverInfersIndonesianDiningAndGroceries() {
+        val mieAyam = NearbyPlace(
+            name = "Mie Ayam Pak Budi",
+            types = listOf("restaurant", "food"),
+            source = "google"
+        )
+        assertEquals("Dining", NearbyPlaceResolver.inferCategoryFromPlace(mieAyam))
+
+        val buahSegar = NearbyPlace(
+            name = "Buah Segar Istimewa",
+            types = listOf("greengrocer"),
+            source = "osm"
+        )
+        assertEquals("Groceries", NearbyPlaceResolver.inferCategoryFromPlace(buahSegar))
+
+        val buahByNameOnly = NearbyPlace(
+            name = "Buah Segar Istimewa",
+            types = emptyList(),
+            source = "google"
+        )
+        assertEquals("Groceries", NearbyPlaceResolver.inferCategoryFromPlace(buahByNameOnly))
+
+        val kopi = NearbyPlace(
+            name = "Kopi Kenangan",
+            types = listOf("cafe"),
+            source = "osm"
+        )
+        assertEquals("Coffee & Snacks", NearbyPlaceResolver.inferCategoryFromPlace(kopi))
     }
 }
