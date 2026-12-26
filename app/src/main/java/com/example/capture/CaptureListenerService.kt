@@ -48,6 +48,10 @@ class CaptureListenerService : NotificationListenerService() {
             ?: extras?.getCharSequence(Notification.EXTRA_SUB_TEXT))?.toString().orEmpty()
 
         val sourcePackage = sbn.packageName.orEmpty()
+        if (sourcePackage == applicationContext.packageName) {
+            Log.d(TAG, "skip self-notification package=$sourcePackage")
+            return
+        }
         if (sourcePackage.isBlank() || (title.isBlank() && text.isBlank())) {
             Log.d(TAG, "skip blank package/text package=$sourcePackage")
             return

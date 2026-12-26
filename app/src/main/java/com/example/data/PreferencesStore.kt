@@ -169,7 +169,6 @@ class PreferencesStore(private val context: Context) {
         val defaults = bundledApps.filter { it.enabledByDefault }.map { it.packageName }.toMutableSet()
         if (BuildConfig.DEBUG) {
             defaults.add("com.android.shell")
-            defaults.add(context.packageName)
         }
         return defaults
     }
